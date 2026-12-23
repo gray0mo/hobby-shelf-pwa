@@ -1,10 +1,22 @@
-name: Daily Hobby Shelf Digest (08:00 JST)
+name: Hobby Shelf Strict Update (Manual)
 
 on:
-  schedule:
-    # 毎日 23:00 UTC = 毎朝 08:00 JST に自動実行
-    - cron: '0 23 * * *'
+  # 架空情報の混入を防ぐため、定時cron自動実行は無効化しています。
+  # 検証済みソース確認後に Actions タブから手動実行（workflow_dispatch）してください。
+  # schedule:
+  #   - cron: '0 23 * * *'
   workflow_dispatch:
+    inputs:
+      verified_input_text:
+        description: '検証済み入力テキスト（空欄の場合は data/allowlist.json の検証済み項目のみ整形）'
+        required: false
+        default: ''
+        type: string
+      verified_input_file:
+        description: 'リポジトリ内の検証済み入力ファイルパス（任意・例: data/verified-note.txt）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -21,10 +33,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Fetch daily fountain pen, ink & Conan digest via Gemini
+      - name: Validate and format verified hobby shelf data via Gemini (Strict Mode)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CUSTOM_TOPICS: ${{ vars.CUSTOM_TOPICS }}
+          VERIFIED_INPUT_TEXT: ${{ github.event.inputs.verified_input_text }}
+          VERIFIED_INPUT_FILE: ${{ github.event.inputs.verified_input_file }}
         run: node scripts/fetch-daily.mjs
 
       - name: Commit updated shelf-data.json
@@ -35,6 +48,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: daily hobby shelf digest update"
+            git commit -m "chore: strict verified hobby shelf update"
             git push
           fi

@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-23T07:27:03.832Z",
-  "source": "github-actions-gemini-3.5-flash-lite",
+  "updatedAt": "2026-12-23T07:40:00.000Z",
+  "source": "strict-allowlist-audited",
   "inks": [
     {
-      "id": "ink01",
+      "id": "ink-pilot-tsukiyo",
       "name": "色彩雫 月夜",
       "shortName": "月夜",
       "brand": "PILOT",
@@ -11,219 +11,187 @@
       "bottleLabel": "50ml 楕円ガラス瓶",
       "colorFamily": "cool",
       "swatchColors": [
-        "#1b4d5c",
-        "#286678",
-        "#5391a3"
+        "#0f2c3f",
+        "#1e4e68",
+        "#4fa3c7"
       ],
       "shimmer": false,
       "tags": [
+        "色彩雫",
         "定番",
-        "人気色",
-        "グラデーション"
+        "青緑系"
       ],
-      "summary": "深みのある青緑色で、絶妙な色合いが多くの万年筆ファンに愛されています。",
-      "imageUrl": "https://www.pilot.co.jp/products/pen/fountain/ink/iroshizuku/img/color_img05.jpg",
-      "price": "2200円",
-      "sourceUrl": "https://www.pilot.co.jp/",
+      "price": "",
+      "summary": "深みのある青緑色が特徴のパイロット色彩雫シリーズの定番万年筆インクです。",
+      "imageUrl": "",
+      "sourceUrl": "https://www.pilot.co.jp/products/pen/fountain/ink/iroshizuku/",
       "addedDate": "2026-12-23"
     },
     {
-      "id": "ink02",
+      "id": "ink-sailor-yamadori",
       "name": "四季織 山鳥",
       "shortName": "山鳥",
       "brand": "セーラー万年筆",
       "bottleShape": "square",
-      "bottleLabel": "20ml 四角ガラス瓶",
+      "bottleLabel": "20ml 角瓶",
       "colorFamily": "cool",
       "swatchColors": [
         "#004c54",
         "#126b74",
-        "#378f99",
-        "#d4af37"
+        "#378f99"
       ],
       "shimmer": false,
       "tags": [
-        "赤金",
-        "レッドフラッシュ",
-        "上品"
+        "四季織",
+        "定番",
+        "青緑系"
       ],
-      "summary": "美しい青緑のなかに赤金色の光沢が現れる、非常に個性的な人気インクです。",
-      "imageUrl": "https://www.sailor.co.jp/wp-content/uploads/2020/03/shikiori_bottled_ink_01.jpg",
-      "price": "1650円",
-      "sourceUrl": "https://www.sailor.co.jp/",
+      "price": "",
+      "summary": "落ち着いた青緑の色合いが楽しめるセーラー万年筆・四季織シリーズの定番染料インクです。",
+      "imageUrl": "",
+      "sourceUrl": "https://sailor.co.jp/",
       "addedDate": "2026-12-23"
     },
     {
-      "id": "ink03",
-      "name": "ダイアミン ブルーベル",
-      "shortName": "ブルーベル",
-      "brand": "DIAMINE",
-      "bottleShape": "round",
-      "bottleLabel": "80ml 丸型ガラス瓶",
-      "colorFamily": "cool",
-      "swatchColors": [
-        "#1c3a70",
-        "#3366cc",
-        "#6699ff"
-      ],
-      "shimmer": false,
-      "tags": [
-        "鮮やか",
-        "ブルー",
-        "定番"
-      ],
-      "summary": "目が覚めるような鮮やかな青色が特徴で、書く楽しさを高めてくれるインクです。",
-      "imageUrl": "https://www.diamineinks.co.uk/",
-      "price": "2420円",
-      "sourceUrl": "https://www.diamineinks.co.uk/",
-      "addedDate": "2026-12-23"
-    },
-    {
-      "id": "ink04",
-      "name": "エルバン 滋味深きカシス",
-      "shortName": "カシス",
-      "brand": "J.HERBIN",
+      "id": "ink-sailor-yozakura",
+      "name": "四季織 夜桜",
+      "shortName": "夜桜",
+      "brand": "セーラー万年筆",
       "bottleShape": "mini-square",
-      "bottleLabel": "30ml スクエア瓶",
+      "bottleLabel": "20ml 角瓶",
       "colorFamily": "pink",
       "swatchColors": [
-        "#4a1525",
-        "#73263b",
-        "#a64962"
+        "#5c2c35",
+        "#9d5c63",
+        "#d8a7b1"
       ],
       "shimmer": false,
       "tags": [
-        "パープル",
-        "上品",
-        "クラシック"
+        "四季織",
+        "くすみピンク",
+        "定番"
       ],
-      "summary": "甘酸っぱい果実を思わせる深みのある紫赤色で、手紙の宛名書きにも最適です。",
-      "imageUrl": "https://www.jherbin.com/",
-      "price": "1870円",
+      "price": "",
+      "summary": "落ち着いた紫みピンクで日常筆記にも使いやすいセーラー万年筆・四季織シリーズのインクです。",
+      "imageUrl": "",
+      "sourceUrl": "https://sailor.co.jp/",
+      "addedDate": "2026-12-23"
+    },
+    {
+      "id": "ink-herbin-emerald",
+      "name": "アニバーサリーインク エメラルドチボー",
+      "shortName": "チボー",
+      "brand": "エルバン",
+      "bottleShape": "square",
+      "bottleLabel": "50ml 角瓶",
+      "colorFamily": "cool",
+      "swatchColors": [
+        "#064e3b",
+        "#0f766e",
+        "#14b8a6",
+        "#facc15"
+      ],
+      "shimmer": true,
+      "tags": [
+        "金ラメ",
+        "エメラルド",
+        "定番"
+      ],
+      "price": "",
+      "summary": "深いエメラルドグリーンに金色の微粒子ラメが入ったエルバンのアニバーサリーインクです。",
+      "imageUrl": "",
       "sourceUrl": "https://www.jherbin.com/",
       "addedDate": "2026-12-23"
     }
   ],
   "pens": [
     {
-      "id": "pen01",
+      "id": "pen-sailor-pgs",
       "name": "プロフェッショナルギア スリム",
       "brand": "セーラー万年筆",
       "badge": "定番",
       "badgeColor": "#3b82f6",
-      "shape": "cigar",
-      "shapeLabel": "バランス型",
+      "shape": "straight",
+      "shapeLabel": "ストレート型（平天冠）",
       "bodyColor": "#111827",
       "stripeColor": "#000000",
-      "accentColor": "#ffd700",
-      "nibColor": "#ffd700",
-      "nib": "14金 中細",
+      "accentColor": "#eab308",
+      "nibColor": "#facc15",
+      "nib": "14金",
       "filling": "両用式",
-      "summary": "コンパクトながら抜群の書き味を誇る、日本の代表的な金ペン万年筆です。",
-      "imageUrl": "https://www.sailor.co.jp/",
-      "price": "22000円",
-      "sourceUrl": "https://www.sailor.co.jp/",
+      "price": "",
+      "summary": "平天冠フォルムと取り回しやすいサイズ感が特徴の、セーラー万年筆を代表する定番金ペンです。",
+      "imageUrl": "",
+      "sourceUrl": "https://sailor.co.jp/",
       "addedDate": "2026-12-23"
     },
     {
-      "id": "pen02",
+      "id": "pen-pilot-custom74",
       "name": "カスタム 74",
       "brand": "PILOT",
-      "badge": "話題",
-      "badgeColor": "#d97706",
+      "badge": "定番",
+      "badgeColor": "#10b981",
       "shape": "cigar",
       "shapeLabel": "バランス型",
       "bodyColor": "#0e1f33",
       "stripeColor": "#07101a",
-      "accentColor": "#e5e7eb",
-      "nibColor": "#ffd700",
-      "nib": "14金 細字",
+      "accentColor": "#eab308",
+      "nibColor": "#facc15",
+      "nib": "14金",
       "filling": "両用式",
-      "summary": "本格的な書き心地を追求した王道の万年筆で、初心者から上級者まで人気です。",
-      "imageUrl": "https://www.pilot.co.jp/",
-      "price": "16500円",
+      "price": "",
+      "summary": "日本語筆記に合わせやすい豊富な字幅展開で知られる、パイロットの王道バランス型万年筆です。",
+      "imageUrl": "",
       "sourceUrl": "https://www.pilot.co.jp/",
       "addedDate": "2026-12-23"
     },
     {
-      "id": "pen03",
+      "id": "pen-lamy-safari-vista",
       "name": "サファリ スケルトン",
       "brand": "LAMY",
-      "badge": "新作",
-      "badgeColor": "#10b981",
-      "shape": "straight",
-      "shapeLabel": "ストレート型",
-      "bodyColor": "#f3f4f6",
-      "stripeColor": "#e5e7eb",
-      "accentColor": "#9ca3af",
+      "badge": "定番",
+      "badgeColor": "#64748b",
+      "shape": "skeleton",
+      "shapeLabel": "スケルトン",
+      "bodyColor": "#e2e8f0",
+      "stripeColor": "#cbd5e1",
+      "accentColor": "#94a3b8",
       "nibColor": "#cbd5e1",
-      "nib": "スチール 中字",
+      "nib": "スチール",
       "filling": "両用式",
-      "summary": "カジュアルで頑丈なボディとインクが見えるスケルトン仕様が魅力の一本です。",
-      "imageUrl": "https://www.lamy.com/",
-      "price": "5500円",
+      "price": "",
+      "summary": "透明ボディでインク残量が見える、堅牢な構造と持ちやすいグリップが特徴の定番モデルです。",
+      "imageUrl": "",
       "sourceUrl": "https://www.lamy.com/",
       "addedDate": "2026-12-23"
     }
   ],
   "conan": [
     {
-      "id": "conan01",
+      "id": "conan-official-movie",
       "category": "movie",
-      "dateLabel": "2026年4月公開",
-      "title": "劇場版名探偵コナン 最新作",
-      "summary": "毎年大ヒットを記録する劇場版シリーズの最新作情報が順次発表されています。",
-      "imageUrl": "https://www.conan-movie.jp/",
+      "dateLabel": "",
+      "title": "劇場版名探偵コナン 公式サイト",
+      "summary": "劇場版シリーズの公式情報ページです。最新の公開案内や予告映像は公式サイトで確認できます。",
+      "imageUrl": "",
       "sourceUrl": "https://www.conan-movie.jp/",
       "addedDate": "2026-12-23"
     },
     {
-      "id": "conan02",
-      "category": "collab",
-      "dateLabel": "期間限定コラボ",
-      "title": "名探偵コナン×文房具カフェ",
-      "summary": "キャラクターをイメージした限定メニューやオリジナル文房具グッズが登場。",
-      "imageUrl": "https://www.conan-official.jp/",
-      "sourceUrl": "https://www.conan-official.jp/",
-      "addedDate": "2026-12-23"
-    },
-    {
-      "id": "conan03",
+      "id": "conan-official-portal",
       "category": "goods",
-      "dateLabel": "好評予約受付中",
-      "title": "江戸川コナンモデル万年筆",
-      "summary": "作中の世界観を落とし込んだ高級感あふれるコラボレーション万年筆です。",
-      "imageUrl": "https://www.prefup.jp/",
-      "sourceUrl": "https://www.prefup.jp/",
-      "addedDate": "2026-12-23"
-    },
-    {
-      "id": "conan04",
-      "category": "event",
-      "dateLabel": "全国巡回開催",
-      "title": "名探偵コナン 科学捜査展",
-      "summary": "事件の真相を科学の力で解き明かす、体験型の楽しい大型展覧会です。",
-      "imageUrl": "https://www.conan-official.jp/",
-      "sourceUrl": "https://www.conan-official.jp/",
+      "dateLabel": "",
+      "title": "名探偵コナン 公式ポータル",
+      "summary": "名探偵コナンの公式ポータルサイトです。公式グッズやイベントなどの一次情報が集約されています。",
+      "imageUrl": "",
+      "sourceUrl": "https://www.conan-portal.com/",
       "addedDate": "2026-12-23"
     }
   ],
   "logs": [
     {
-      "at": "2026-12-23T07:27:03.832Z",
-      "summary": "毎朝自動更新 [gemini-3.5-flash-lite]（インク4・万年筆3・コナン4）"
-    },
-    {
-      "at": "2026-12-23T07:14:21.281Z",
-      "summary": "毎朝自動更新 [gemini-3.5-flash-lite]（インク4・万年筆3・コナン4）"
-    },
-    {
-      "at": "2026-12-23T07:06:39.771Z",
-      "summary": "毎朝自動更新 [gemini-3.5-flash-lite]（インク4・万年筆3・コナン4）"
-    },
-    {
-      "at": "2026-12-22T08:00:00+09:00",
-      "summary": "初期サンプル棚データを読み込み（インク4・万年筆3・コナン4）"
+      "at": "2026-12-23T07:40:00.000Z",
+      "summary": "厳格モード精査済みデータへ更新（未確認コラボ・推測URL・根拠なし価格/日付を除外）"
     }
   ]
 }

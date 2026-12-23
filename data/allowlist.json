@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "description": "厳格モード用の許可リスト。ここに記載された名称・ブランド・許可ドメインのみ data/shelf-data.json へ出力を許可します。",
+  "inks": {
+    "allowedBrands": [
+      "PILOT",
+      "パイロット",
+      "セーラー万年筆",
+      "SAILOR",
+      "プラチナ万年筆",
+      "PLATINUM",
+      "J.HERBIN",
+      "エルバン",
+      "Pelikan",
+      "ペリカン",
+      "DIAMINE",
+      "ダイアミン"
+    ],
+    "allowedNames": [
+      "色彩雫 月夜",
+      "色彩雫 冬将軍",
+      "四季織 山鳥",
+      "四季織 夜桜",
+      "アニバーサリーインク エメラルドチボー"
+    ],
+    "allowedDomains": [
+      "pilot.co.jp",
+      "sailor.co.jp",
+      "platinum-pen.co.jp",
+      "jherbin.com",
+      "pelikan.com",
+      "diamineinks.co.uk"
+    ],
+    "verifiedUrls": [
+      "https://www.pilot.co.jp/",
+      "https://www.pilot.co.jp/products/pen/fountain/ink/iroshizuku/",
+      "https://sailor.co.jp/",
+      "https://www.sailor.co.jp/",
+      "https://www.platinum-pen.co.jp/",
+      "https://www.jherbin.com/",
+      "https://www.pelikan.com/",
+      "https://www.diamineinks.co.uk/"
+    ],
+    "verifiedItems": [
+      {
+        "id": "ink-pilot-tsukiyo",
+        "name": "色彩雫 月夜",
+        "shortName": "月夜",
+        "brand": "PILOT",
+        "bottleShape": "oval",
+        "bottleLabel": "50ml 楕円ガラス瓶",
+        "colorFamily": "cool",
+        "swatchColors": ["#0f2c3f", "#1e4e68", "#4fa3c7"],
+        "shimmer": false,
+        "tags": ["色彩雫", "定番", "青緑系"],
+        "price": "",
+        "summary": "深みのある青緑色が特徴のパイロット色彩雫シリーズの定番万年筆インクです。",
+        "imageUrl": "",
+        "sourceUrl": "https://www.pilot.co.jp/products/pen/fountain/ink/iroshizuku/"
+      },
+      {
+        "id": "ink-sailor-yamadori",
+        "name": "四季織 山鳥",
+        "shortName": "山鳥",
+        "brand": "セーラー万年筆",
+        "bottleShape": "square",
+        "bottleLabel": "20ml 角瓶",
+        "colorFamily": "cool",
+        "swatchColors": ["#004c54", "#126b74", "#378f99"],
+        "shimmer": false,
+        "tags": ["四季織", "定番", "青緑系"],
+        "price": "",
+        "summary": "落ち着いた青緑の色合いが楽しめるセーラー万年筆・四季織シリーズの定番染料インクです。",
+        "imageUrl": "",
+        "sourceUrl": "https://sailor.co.jp/"
+      },
+      {
+        "id": "ink-sailor-yozakura",
+        "name": "四季織 夜桜",
+        "shortName": "夜桜",
+        "brand": "セーラー万年筆",
+        "bottleShape": "mini-square",
+        "bottleLabel": "20ml 角瓶",
+        "colorFamily": "pink",
+        "swatchColors": ["#5c2c35", "#9d5c63", "#d8a7b1"],
+        "shimmer": false,
+        "tags": ["四季織", "くすみピンク", "定番"],
+        "price": "",
+        "summary": "落ち着いた紫みピンクで日常筆記にも使いやすいセーラー万年筆・四季織シリーズのインクです。",
+        "imageUrl": "",
+        "sourceUrl": "https://sailor.co.jp/"
+      },
+      {
+        "id": "ink-herbin-emerald",
+        "name": "アニバーサリーインク エメラルドチボー",
+        "shortName": "チボー",
+        "brand": "エルバン",
+        "bottleShape": "square",
+        "bottleLabel": "50ml 角瓶",
+        "colorFamily": "cool",
+        "swatchColors": ["#064e3b", "#0f766e", "#14b8a6", "#facc15"],
+        "shimmer": true,
+        "tags": ["金ラメ", "エメラルド", "定番"],
+        "price": "",
+        "summary": "深いエメラルドグリーンに金色の微粒子ラメが入ったエルバンのアニバーサリーインクです。",
+        "imageUrl": "",
+        "sourceUrl": "https://www.jherbin.com/"
+      }
+    ]
+  },
+  "pens": {
+    "allowedBrands": [
+      "PILOT",
+      "パイロット",
+      "セーラー万年筆",
+      "SAILOR",
+      "プラチナ万年筆",
+      "PLATINUM",
+      "Pelikan",
+      "ペリカン",
+      "LAMY",
+      "ラミー"
+    ],
+    "allowedNames": [
+      "プロフェッショナルギア スリム",
+      "カスタム 74",
+      "カスタム 823",
+      "サファリ スケルトン",
+      "スーベレーン M800",
+      "#3776 センチュリー"
+    ],
+    "allowedDomains": [
+      "pilot.co.jp",
+      "sailor.co.jp",
+      "platinum-pen.co.jp",
+      "pelikan.com",
+      "lamy.com"
+    ],
+    "verifiedUrls": [
+      "https://www.pilot.co.jp/",
+      "https://sailor.co.jp/",
+      "https://www.sailor.co.jp/",
+      "https://www.platinum-pen.co.jp/",
+      "https://www.pelikan.com/",
+      "https://www.lamy.com/"
+    ],
+    "verifiedItems": [
+      {
+        "id": "pen-sailor-pgs",
+        "name": "プロフェッショナルギア スリム",
+        "brand": "セーラー万年筆",
+        "badge": "定番",
+        "badgeColor": "#3b82f6",
+        "shape": "straight",
+        "shapeLabel": "ストレート型（平天冠）",
+        "bodyColor": "#111827",
+        "stripeColor": "#000000",
+        "accentColor": "#eab308",
+        "nibColor": "#facc15",
+        "nib": "14金",
+        "filling": "両用式",
+        "price": "",
+        "summary": "平天冠フォルムと取り回しやすいサイズ感が特徴の、セーラー万年筆を代表する定番金ペンです。",
+        "imageUrl": "",
+        "sourceUrl": "https://sailor.co.jp/"
+      },
+      {
+        "id": "pen-pilot-custom74",
+        "name": "カスタム 74",
+        "brand": "PILOT",
+        "badge": "定番",
+        "badgeColor": "#10b981",
+        "shape": "cigar",
+        "shapeLabel": "バランス型",
+        "bodyColor": "#0e1f33",
+        "stripeColor": "#07101a",
+        "accentColor": "#eab308",
+        "nibColor": "#facc15",
+        "nib": "14金",
+        "filling": "両用式",
+        "price": "",
+        "summary": "日本語筆記に合わせやすい豊富な字幅展開で知られる、パイロットの王道バランス型万年筆です。",
+        "imageUrl": "",
+        "sourceUrl": "https://www.pilot.co.jp/"
+      },
+      {
+        "id": "pen-lamy-safari-vista",
+        "name": "サファリ スケルトン",
+        "brand": "LAMY",
+        "badge": "定番",
+        "badgeColor": "#64748b",
+        "shape": "skeleton",
+        "shapeLabel": "スケルトン",
+        "bodyColor": "#e2e8f0",
+        "stripeColor": "#cbd5e1",
+        "accentColor": "#94a3b8",
+        "nibColor": "#cbd5e1",
+        "nib": "スチール",
+        "filling": "両用式",
+        "price": "",
+        "summary": "透明ボディでインク残量が見える、堅牢な構造と持ちやすいグリップが特徴の定番モデルです。",
+        "imageUrl": "",
+        "sourceUrl": "https://www.lamy.com/"
+      }
+    ]
+  },
+  "conan": {
+    "allowedBrands": [
+      "劇場版名探偵コナン公式",
+      "名探偵コナン公式ポータル",
+      "小学館"
+    ],
+    "allowedNames": [
+      "劇場版名探偵コナン 公式サイト",
+      "名探偵コナン 公式ポータル"
+    ],
+    "allowedDomains": [
+      "conan-movie.jp",
+      "conan-portal.com",
+      "websunday.net",
+      "shogakukan.co.jp"
+    ],
+    "verifiedUrls": [
+      "https://www.conan-movie.jp/",
+      "https://www.conan-portal.com/",
+      "https://websunday.net/"
+    ],
+    "verifiedItems": [
+      {
+        "id": "conan-official-movie",
+        "category": "movie",
+        "dateLabel": "",
+        "title": "劇場版名探偵コナン 公式サイト",
+        "summary": "劇場版シリーズの公式情報ページです。最新の公開案内や予告映像は公式サイトで確認できます。",
+        "imageUrl": "",
+        "sourceUrl": "https://www.conan-movie.jp/"
+      },
+      {
+        "id": "conan-official-portal",
+        "category": "goods",
+        "dateLabel": "",
+        "title": "名探偵コナン 公式ポータル",
+        "summary": "名探偵コナンの公式ポータルサイトです。公式グッズやイベントなどの一次情報が集約されています。",
+        "imageUrl": "",
+        "sourceUrl": "https://www.conan-portal.com/"
+      }
+    ]
+  }
+}
