@@ -1,0 +1,19 @@
+{
+  "name": "My Hobby Shelf — 万年筆・インク・コナン趣味棚",
+  "short_name": "趣味棚",
+  "description": "Geminiが毎朝集める万年筆・インク・名探偵コナンの最新情報を、色見本帳とペントレイで眺めるAndroid向け趣味棚アプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111318",
+  "theme_color": "#1e4e68",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

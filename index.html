@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e4e68" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>趣味棚 — 万年筆・インク・名探偵コナン</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Sticky Header & Material Top Tabs (Pattern B-2) -->
+    <header class="top-header">
+      <div class="header-bar">
+        <div class="brand-wrap">
+          <div class="brand-badge" aria-hidden="true">✦</div>
+          <div style="min-width:0;">
+            <div class="brand-title">My Hobby Shelf</div>
+            <div id="last-updated" class="brand-sub">読み込み中…</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-refresh" class="icon-btn" title="Geminiで今すぐ最新情報を取得" aria-label="最新情報を取得">↻</button>
+          <button id="btn-theme" class="icon-btn" title="ライト/ダーク切替" aria-label="テーマ切替">◐</button>
+          <button id="btn-settings" class="icon-btn" title="設定・API連携" aria-label="設定">⚙</button>
+        </div>
+      </div>
+
+      <nav class="top-tabs" role="tablist" aria-label="コレクション切替">
+        <button class="tab-btn active" data-tab="ink" role="tab" aria-selected="true">
+          <span>💧 インク帳</span>
+          <span id="count-ink" class="tab-count">0</span>
+        </button>
+        <button class="tab-btn" data-tab="pen" role="tab" aria-selected="false">
+          <span>🖋️ 万年筆</span>
+          <span id="count-pen" class="tab-count">0</span>
+        </button>
+        <button class="tab-btn" data-tab="conan" role="tab" aria-selected="false">
+          <span>🔎 コナン</span>
+          <span id="count-conan" class="tab-count">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Scrollable Shelf Panels -->
+    <main class="main-content">
+      <!-- PANEL 1: INK SWATCHBOOK (Pattern B-2) -->
+      <section id="panel-ink" class="panel active" role="tabpanel">
+        <div class="chip-strip" id="ink-chips">
+          <button class="chip active" data-filter="all">全色</button>
+          <button class="chip" data-filter="cool"><span class="color-dot" style="background:#1e4e68;"></span>青・緑系</button>
+          <button class="chip" data-filter="pink"><span class="color-dot" style="background:#9d5c63;"></span>ピンク・赤系</button>
+          <button class="chip" data-filter="warm"><span class="color-dot" style="background:#b45309;"></span>茶・黄系</button>
+          <button class="chip" data-filter="shimmer">✨ ラメ入</button>
+        </div>
+        <div class="section-meta">
+          <span>色見本スウォッチ × ボトル写真</span>
+          <span id="ink-meta-count"></span>
+        </div>
+        <div id="ink-grid" class="ink-grid"></div>
+      </section>
+
+      <!-- PANEL 2: FOUNTAIN PEN HORIZONTAL TRAY (Pattern B-1) -->
+      <section id="panel-pen" class="panel" role="tabpanel">
+        <div class="chip-strip" id="pen-chips">
+          <button class="chip active" data-filter="all">すべて</button>
+          <button class="chip" data-filter="straight">ストレート型</button>
+          <button class="chip" data-filter="cigar">バランス（葉巻）型</button>
+          <button class="chip" data-filter="skeleton">スケルトン</button>
+        </div>
+        <div class="section-meta">
+          <span>横長ペントレイ（タップで軸スペック展開）</span>
+          <span id="pen-meta-count"></span>
+        </div>
+        <div id="pen-list" class="pen-list"></div>
+      </section>
+
+      <!-- PANEL 3: DETECTIVE CONAN COLOR-BANDED CARDS (Pattern B-2) -->
+      <section id="panel-conan" class="panel" role="tabpanel">
+        <div class="chip-strip" id="conan-chips">
+          <button class="chip active" data-filter="all">すべて</button>
+          <button class="chip" data-filter="movie">🎬 映画</button>
+          <button class="chip" data-filter="collab">☕ コラボ</button>
+          <button class="chip" data-filter="goods">🛍️ グッズ</button>
+          <button class="chip" data-filter="event">🎪 イベント</button>
+        </div>
+        <div class="section-meta">
+          <span>色帯で「何の情報か」を一目で判別</span>
+          <span id="conan-meta-count"></span>
+        </div>
+        <div id="conan-list" class="conan-list"></div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="bottom-bar">
+      <button id="btn-fav-only" class="pill-btn">
+        <span>♡</span>
+        <span>お気に入り (<span id="fav-count">0</span>)</span>
+      </button>
+      <div style="display:flex; gap:6px;">
+        <button id="btn-logs" class="pill-btn">🕒 履歴</button>
+        <button id="btn-add" class="pill-btn primary">＋ 追加</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: PHOTO ATTACH / EDIT SHEET -->
+  <div id="modal-photo" class="modal-backdrop" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>📷 実物写真を設定</span>
+        <button data-close="modal-photo" aria-label="閉じる">✕</button>
+      </div>
+      <p id="photo-target-name" style="font-size:13px; font-weight:700; margin:0 0 12px;"></p>
+
+      <div class="field">
+        <label>Androidの写真フォルダ・カメラから選ぶ（自動圧縮保存）</label>
+        <input id="photo-file-input" type="file" accept="image/*" />
+      </div>
+
+      <div class="field">
+        <label>または画像URLを貼り付け</label>
+        <input id="photo-url-input" type="url" placeholder="https://example.com/photo.jpg" />
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="btn-save-photo" class="btn-full">この写真を棚に反映</button>
+        <a id="btn-google-img-search" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary-full">🔍 Google画像検索で実物写真を探す</a>
+        <button id="btn-clear-photo" class="btn-secondary-full" style="color:var(--danger);">写真を外してイラスト表示に戻す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SETTINGS & LIVE GEMINI API FETCH -->
+  <div id="modal-settings" class="modal-backdrop" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>⚙ 設定・Gemini 自動取得</span>
+        <button data-close="modal-settings" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Gemini API キー（スマホ端末内のみに保存）</label>
+        <input id="input-api-key" type="password" placeholder="AIza..." autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label>収集したい追加キーワード（任意）</label>
+        <input id="input-custom-topics" type="text" placeholder="例：セーラー限定、ガラスペン、安室透グッズ" />
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="btn-save-settings" class="btn-full">設定を保存</button>
+        <button id="btn-fetch-now" class="btn-secondary-full">✦ 今すぐGemini APIで最新情報を取得する</button>
+        <button id="btn-reset-demo" class="btn-secondary-full">初期サンプルデータに戻す</button>
+      </div>
+
+      <p style="font-size:12px; color:var(--text-muted); margin-top:14px; line-height:1.6;">
+        💡 <strong>毎朝8:00の完全自動更新</strong>は同梱の GitHub Actions（<code>.github/workflows/daily-fetch.yml</code>）をONにすると、スマホからAPIキーを入力しなくても毎朝自動で棚が最新になります。
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MANUAL ADD ITEM SHEET -->
+  <div id="modal-add" class="modal-backdrop" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>＋ 棚にアイテムを手動追加</span>
+        <button data-close="modal-add" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="field">
+        <label>コレクション</label>
+        <select id="add-type">
+          <option value="ink">💧 インク帳</option>
+          <option value="pen">🖋️ 万年筆</option>
+          <option value="conan">🔎 名探偵コナン</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>名前 / タイトル</label>
+        <input id="add-name" type="text" placeholder="例：色彩雫「冬将軍」 / スーベレーンM400 / 映画最新情報" />
+      </div>
+
+      <div class="field" id="add-extra-row">
+        <label id="add-extra-label">ブランド / 種別</label>
+        <input id="add-extra" type="text" placeholder="例：パイロット" />
+      </div>
+
+      <div class="field" id="add-color-row">
+        <label>メインカラー（インク色・軸色）</label>
+        <input id="add-color" type="color" value="#1e4e68" style="height:42px; padding:4px;" />
+      </div>
+
+      <div class="field" id="add-conan-cat-row" style="display:none;">
+        <label>コナン情報カテゴリ</label>
+        <select id="add-conan-cat">
+          <option value="movie">🎬 映画情報</option>
+          <option value="collab">☕ コラボ</option>
+          <option value="goods">🛍️ グッズ</option>
+          <option value="event">🎪 イベント</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>メモ・要約</label>
+        <textarea id="add-summary" rows="3" placeholder="特徴や発売日・気になったポイントなど"></textarea>
+      </div>
+
+      <div class="field">
+        <label>実物写真のURL（任意）</label>
+        <input id="add-image" type="url" placeholder="https://..." />
+      </div>
+
+      <button id="btn-submit-add" class="btn-full">棚に追加する</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FETCH HISTORY LOGS -->
+  <div id="modal-logs" class="modal-backdrop" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>🕒 定期更新ログ</span>
+        <button data-close="modal-logs" aria-label="閉じる">✕</button>
+      </div>
+      <div id="logs-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
