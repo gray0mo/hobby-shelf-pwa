@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hobby-shelf-v1';
+const CACHE_NAME = 'hobby-shelf-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

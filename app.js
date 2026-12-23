@@ -3,7 +3,7 @@
    - Pattern B-2 Ink Swatchbook + Conan Color-Banded Visual Cards
    - Pattern B-1 Horizontal Fountain Pen Tray with Expandable Specs
    - Real Photo Attachment (Android Gallery auto-resize & URL) + SVG Fallbacks
-   - Live Gemini API (Google Search Grounding) Refresh
+   - Live Gemini API Refresh (gemini-3.5-flash-lite + fallback, no grounding)
    ========================================================================== */
 
 const STORAGE_KEYS = {
@@ -708,8 +708,47 @@ function handleManualAdd() {
 }
 
 // ============================================================================
-// LIVE CLIENT-SIDE GEMINI API FETCH (WITH GOOGLE SEARCH GROUNDING)
+// LIVE CLIENT-SIDE GEMINI API FETCH (FREE TIER, WITH MODEL FALLBACK)
 // ============================================================================
+const GEMINI_MODEL_CANDIDATES = [
+  'gemini-3.5-flash-lite',
+  'gemini-helium',
+  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite',
+];
+
+async function callGeminiClientWithFallback(apiKey, prompt) {
+  let lastError = null;
+
+  for (const model of GEMINI_MODEL_CANDIDATES) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.6,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      return { json, usedModel: model };
+    }
+
+    lastError = new Error(`API HTTP ${res.status} (${model})`);
+    if (res.status === 429 || res.status === 404) {
+      continue;
+    }
+    throw lastError;
+  }
+
+  throw lastError || new Error('利用可能なGeminiモデルで取得できませんでした');
+}
+
 async function triggerLiveGeminiFetch() {
   if (!state.settings.apiKey) {
     showToast('先に ⚙ 設定から Gemini API キーを入力してください');
@@ -719,12 +758,18 @@ async function triggerLiveGeminiFetch() {
 
   const btn = document.getElementById('btn-refresh');
   btn.classList.add('spinning');
-  showToast('Geminiが最新情報を検索して棚に並べています…');
+  showToast('Geminiが注目情報を整理して棚に並べています…');
 
+  const todayJst = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
   const extra = state.settings.customTopics ? `追加の関心キーワード: ${state.settings.customTopics}` : '';
   const prompt = `
 あなたは日本の文具・名探偵コナン情報キュレーターです。
-Google検索を使って、最新の「万年筆」「万年筆インク」「名探偵コナン（映画・コラボ・グッズ・イベント）」の注目情報を日本語で集め、以下の厳密なJSONのみを返してください（Markdownコードブロック不要）。
+本日（${todayJst}）の季節感やトレンドを踏まえ、「万年筆」「万年筆インク」「名探偵コナン（映画・コラボ・グッズ・イベント）」の注目トピック・名品・定番＆話題アイテムを日本語で厳選し、以下の厳密なJSONのみを返してください（Markdownコードブロック不要）。
 ${extra}
 
 JSON形式:
@@ -744,7 +789,7 @@ JSON形式:
       "price": "税込価格",
       "summary": "60文字以内の見やすい要約",
       "imageUrl": "公式画像URL（不明なら空文字）",
-      "sourceUrl": "情報元URL"
+      "sourceUrl": "実在する公式サイトURL（不明なら空文字）"
     }
   ],
   "pens": [
@@ -765,7 +810,7 @@ JSON形式:
       "price": "税込価格",
       "summary": "70文字以内の見やすい要約",
       "imageUrl": "公式画像URL（不明なら空文字）",
-      "sourceUrl": "情報元URL"
+      "sourceUrl": "実在する公式サイトURL（不明なら空文字）"
     }
   ],
   "conan": [
@@ -776,29 +821,14 @@ JSON形式:
       "title": "わかりやすい見出し",
       "summary": "70文字以内の要約",
       "imageUrl": "",
-      "sourceUrl": "情報元URL"
+      "sourceUrl": "実在する公式サイトURL（不明なら空文字）"
     }
   ]
 }
 各カテゴリ3〜4件ずつ返してください。`;
 
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0.4 },
-      }),
-    });
-
-    if (!res.ok) {
-      throw new Error(`API HTTP ${res.status}`);
-    }
-
-    const json = await res.json();
+    const { json, usedModel } = await callGeminiClientWithFallback(state.settings.apiKey, prompt);
     const rawText = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n') || '';
     const parsed = extractJson(rawText);
 
@@ -809,14 +839,14 @@ JSON形式:
     const now = new Date().toISOString();
     const nextData = {
       updatedAt: now,
-      source: 'gemini-live',
+      source: `gemini-live-${usedModel}`,
       inks: parsed.inks || state.baseData.inks,
       pens: parsed.pens || state.baseData.pens,
       conan: parsed.conan || state.baseData.conan,
       logs: [
         {
           at: now,
-          summary: `Gemini APIライブ取得（インク${(parsed.inks || []).length}・万年筆${(parsed.pens || []).length}・コナン${(parsed.conan || []).length}）`,
+          summary: `Gemini APIライブ取得 [${usedModel}]（インク${(parsed.inks || []).length}・万年筆${(parsed.pens || []).length}・コナン${(parsed.conan || []).length}）`,
         },
         ...(state.baseData.logs || []).slice(0, 14),
       ],
@@ -825,7 +855,7 @@ JSON形式:
     state.baseData = nextData;
     localStorage.setItem(STORAGE_KEYS.LIVE_DATA, JSON.stringify(nextData));
     renderAll();
-    showToast('✦ 最新の趣味棚に更新しました！');
+    showToast(`✦ 趣味棚を更新しました！（${usedModel}）`);
   } catch (err) {
     showToast(`取得に失敗しました：${err.message}`);
   } finally {
