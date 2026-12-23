@@ -33,6 +33,105 @@ const MODEL_CANDIDATES = [
   ),
 ];
 
+const RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    inks: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          name: { type: 'STRING' },
+          shortName: { type: 'STRING' },
+          brand: { type: 'STRING' },
+          bottleShape: { type: 'STRING', enum: ['oval', 'square', 'mini-square', 'round'] },
+          bottleLabel: { type: 'STRING' },
+          colorFamily: { type: 'STRING', enum: ['cool', 'pink', 'warm'] },
+          swatchColors: { type: 'ARRAY', items: { type: 'STRING' } },
+          shimmer: { type: 'BOOLEAN' },
+          tags: { type: 'ARRAY', items: { type: 'STRING' } },
+          price: { type: 'STRING' },
+          summary: { type: 'STRING' },
+          imageUrl: { type: 'STRING' },
+          sourceUrl: { type: 'STRING' },
+        },
+        required: [
+          'id',
+          'name',
+          'shortName',
+          'brand',
+          'bottleShape',
+          'bottleLabel',
+          'colorFamily',
+          'swatchColors',
+          'shimmer',
+          'tags',
+          'summary',
+        ],
+      },
+    },
+    pens: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          name: { type: 'STRING' },
+          brand: { type: 'STRING' },
+          badge: { type: 'STRING' },
+          badgeColor: { type: 'STRING' },
+          shape: { type: 'STRING', enum: ['straight', 'cigar', 'skeleton'] },
+          shapeLabel: { type: 'STRING' },
+          bodyColor: { type: 'STRING' },
+          stripeColor: { type: 'STRING' },
+          accentColor: { type: 'STRING' },
+          nibColor: { type: 'STRING' },
+          nib: { type: 'STRING' },
+          filling: { type: 'STRING' },
+          price: { type: 'STRING' },
+          summary: { type: 'STRING' },
+          imageUrl: { type: 'STRING' },
+          sourceUrl: { type: 'STRING' },
+        },
+        required: [
+          'id',
+          'name',
+          'brand',
+          'badge',
+          'badgeColor',
+          'shape',
+          'shapeLabel',
+          'bodyColor',
+          'stripeColor',
+          'accentColor',
+          'nibColor',
+          'nib',
+          'filling',
+          'summary',
+        ],
+      },
+    },
+    conan: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          category: { type: 'STRING', enum: ['movie', 'collab', 'goods', 'event'] },
+          dateLabel: { type: 'STRING' },
+          title: { type: 'STRING' },
+          summary: { type: 'STRING' },
+          imageUrl: { type: 'STRING' },
+          sourceUrl: { type: 'STRING' },
+        },
+        required: ['id', 'category', 'dateLabel', 'title', 'summary'],
+      },
+    },
+  },
+  required: ['inks', 'pens', 'conan'],
+};
+
 async function loadExistingData() {
   try {
     const raw = await readFile(DATA_PATH, 'utf-8');
@@ -116,18 +215,284 @@ JSONスキーマ:
 - inks は4件、pens は3件、conan は4件（映画・コラボ・グッズ・イベントをバランスよく）返してください。
 - すべてのHexカラーは #RRGGBB 形式で正確に出力してください。
 - sourceUrl には実在するメーカー公式トップページや公式サイトURL（不明なら空文字）を入れてください。
+- 各 summary は50文字以内で簡潔にし、文字列内に生改行や未エスケープのダブルクォートを入れず、末尾カンマのない厳密なJSONで出力してください。
 `.trim();
 }
 
+function sanitizeJsonText(input) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    const next = input[i + 1];
+
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        out += ch;
+        inString = false;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        continue;
+      }
+      if (ch === '\r') {
+        out += '\\r';
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        continue;
+      }
+      if (ch.charCodeAt(0) < 0x20) {
+        continue;
+      }
+      out += ch;
+    } else {
+      // Skip JS-style comments outside strings
+      if (ch === '/' && next === '/') {
+        while (i < input.length && input[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === '/' && next === '*') {
+        i += 2;
+        while (i < input.length && !(input[i] === '*' && input[i + 1] === '/')) i++;
+        i++;
+        continue;
+      }
+      if (ch === '"') {
+        inString = true;
+      }
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function fixStructuralIssues(input) {
+  // Process only outside strings: strip trailing commas & quote unquoted keys
+  const tokens = [];
+  let inString = false;
+  let escaped = false;
+  let buf = '';
+
+  const flushOutside = () => {
+    if (!buf) return;
+    let fixed = buf;
+    // Quote unquoted keys like { foo: "bar" } or , foo: "bar"
+    fixed = fixed.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g, '$1"$2"$3');
+    // Convert single-quoted keys like { 'foo': "bar" }
+    fixed = fixed.replace(/([{,]\s*)'([^']+)'(\s*:)/g, '$1"$2"$3');
+    tokens.push({ isString: false, text: fixed });
+    buf = '';
+  };
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inString) {
+      buf += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        tokens.push({ isString: true, text: buf });
+        buf = '';
+        inString = false;
+      }
+    } else if (ch === '"') {
+      flushOutside();
+      inString = true;
+      buf = '"';
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf) {
+    if (inString) {
+      // Unterminated string at end of truncated response -> close it cleanly
+      tokens.push({ isString: true, text: `${buf.replace(/\\+$/, '')}"` });
+    } else {
+      flushOutside();
+    }
+  }
+
+  let joined = tokens.map((t) => t.text).join('');
+
+  // Remove trailing commas before } or ] (safe even if nested)
+  let prev;
+  do {
+    prev = joined;
+    joined = stripTrailingCommasOutsideStrings(joined);
+  } while (joined !== prev);
+
+  return joined;
+}
+
+function stripTrailingCommasOutsideStrings(str) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (inString) {
+      out += ch;
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    if (ch === ',') {
+      let j = i + 1;
+      while (j < str.length && /\s/.test(str[j])) j++;
+      if (str[j] === '}' || str[j] === ']') {
+        continue; // drop trailing comma
+      }
+    }
+    out += ch;
+  }
+  return out;
+}
+
+function closeOpenBrackets(str) {
+  const stack = [];
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      stack.push('}');
+    } else if (ch === '[') {
+      stack.push(']');
+    } else if ((ch === '}' || ch === ']') && stack.length && stack[stack.length - 1] === ch) {
+      stack.pop();
+    }
+  }
+
+  let trimmed = str.trimEnd();
+  if (inString) {
+    trimmed = `${trimmed.replace(/\\+$/, '')}"`;
+  }
+  // Remove dangling trailing colon/comma/key fragments before closing
+  trimmed = trimmed.replace(/,\s*"[^"]*"\s*:\s*$/, '');
+  trimmed = trimmed.replace(/,\s*"[^"]*"\s*$/, '');
+  trimmed = trimmed.replace(/[,:]\s*$/, '');
+  trimmed = stripTrailingCommasOutsideStrings(trimmed);
+
+  // Recompute remaining open brackets after trimming
+  const finalStack = [];
+  inString = false;
+  escaped = false;
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === '{') finalStack.push('}');
+    else if (ch === '[') finalStack.push(']');
+    else if ((ch === '}' || ch === ']') && finalStack.length && finalStack[finalStack.length - 1] === ch) {
+      finalStack.pop();
+    }
+  }
+
+  return trimmed + finalStack.reverse().join('');
+}
+
 function extractJson(text) {
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fenced ? fenced[1].trim() : text.trim();
-  const start = candidate.indexOf('{');
-  const end = candidate.lastIndexOf('}');
-  if (start === -1 || end === -1) {
+  const cleaned = String(text || '').replace(/^\uFEFF/, '').trim();
+  const fenced = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const unfenced = fenced
+    ? fenced[1].trim()
+    : cleaned.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+
+  const start = unfenced.indexOf('{');
+  if (start === -1) {
     throw new Error('レスポンスからJSONブロックを検出できませんでした');
   }
-  return JSON.parse(candidate.slice(start, end + 1));
+
+  const lastBrace = unfenced.lastIndexOf('}');
+  const candidates = [];
+  if (lastBrace > start) {
+    candidates.push(unfenced.slice(start, lastBrace + 1));
+  }
+  candidates.push(unfenced.slice(start));
+
+  let lastErr = null;
+  for (const rawCandidate of candidates) {
+    // 1. Direct parse
+    try {
+      return JSON.parse(rawCandidate);
+    } catch (e) {
+      lastErr = e;
+    }
+
+    // 2. Sanitize strings + fix trailing commas/unquoted keys
+    const repaired = fixStructuralIssues(sanitizeJsonText(rawCandidate));
+    try {
+      return JSON.parse(repaired);
+    } catch (e) {
+      lastErr = e;
+    }
+
+    // 3. Truncation recovery (close open strings & brackets)
+    const closed = closeOpenBrackets(repaired);
+    try {
+      return JSON.parse(closed);
+    } catch (e) {
+      lastErr = e;
+    }
+
+    // 4. Progressive rollback to last complete object/array item
+    let cut = repaired.length;
+    for (let attempt = 0; attempt < 25 && cut > 1; attempt++) {
+      const prevEnd = Math.max(repaired.lastIndexOf('}', cut - 1), repaired.lastIndexOf(']', cut - 1));
+      if (prevEnd <= 0) break;
+      const sliced = closeOpenBrackets(repaired.slice(0, prevEnd + 1));
+      try {
+        const parsed = JSON.parse(sliced);
+        if (parsed && typeof parsed === 'object') {
+          console.warn('extractJson: 途中切れJSONを部分修復して復元しました');
+          return parsed;
+        }
+      } catch {
+        // continue rolling back
+      }
+      cut = prevEnd;
+    }
+  }
+
+  throw lastErr || new Error('JSONの解析に失敗しました');
 }
 
 async function fetchOgImage(pageUrl) {
@@ -182,42 +547,76 @@ async function enrichImages(items) {
   );
 }
 
+async function requestGeminiModel(model, prompt, useSchema) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+  const generationConfig = {
+    temperature: 0.5,
+    maxOutputTokens: 8192,
+    responseMimeType: 'application/json',
+  };
+  if (useSchema) {
+    generationConfig.responseSchema = RESPONSE_SCHEMA;
+  }
+
+  return fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig,
+    }),
+  });
+}
+
 async function callGeminiWithFallback(prompt) {
   let lastError = null;
 
   for (const model of MODEL_CANDIDATES) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(API_KEY)}`;
-    console.log(`Fetching daily hobby digest via ${model} (without Google Search Grounding)...`);
+    console.log(`Fetching daily hobby digest via ${model} (structured JSON, no grounding)...`);
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.6,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
+    let res = await requestGeminiModel(model, prompt, true);
 
-    if (res.ok) {
-      const json = await res.json();
-      return { json, usedModel: model };
+    // If a model rejects responseSchema with 400, retry once without responseSchema
+    if (res.status === 400) {
+      const schemaErr = await res.text();
+      console.warn(`Model ${model} returned 400 with responseSchema (${schemaErr.slice(0, 180)}) -> retrying without responseSchema...`);
+      res = await requestGeminiModel(model, prompt, false);
     }
 
-    const errBody = await res.text();
-    const errMsg = `Gemini API Error on ${model} (${res.status}): ${errBody.slice(0, 300)}`;
-    lastError = new Error(errMsg);
-
-    if (res.status === 429 || res.status === 404) {
-      console.warn(`${errMsg} -> trying next fallback model...`);
-      continue;
+    if (!res.ok) {
+      const errBody = await res.text();
+      const errMsg = `Gemini API Error on ${model} (${res.status}): ${errBody.slice(0, 300)}`;
+      lastError = new Error(errMsg);
+      if (res.status === 429 || res.status === 404 || res.status >= 500) {
+        console.warn(`${errMsg} -> trying next fallback model...`);
+        continue;
+      }
+      throw lastError;
     }
-    throw lastError;
+
+    const json = await res.json();
+    const candidate = json?.candidates?.[0];
+    const finishReason = candidate?.finishReason || 'UNKNOWN';
+    const parts = candidate?.content?.parts || [];
+    const rawText = parts
+      .filter((p) => !p.thought && typeof p.text === 'string')
+      .map((p) => p.text)
+      .join('\n');
+
+    console.log(`Response from ${model}: finishReason=${finishReason}, chars=${rawText.length}`);
+
+    try {
+      const parsed = extractJson(rawText);
+      return { parsed, usedModel: model };
+    } catch (parseErr) {
+      lastError = parseErr;
+      console.warn(
+        `Failed to parse JSON from ${model} (${parseErr.message}). Tail snippet: ${rawText.slice(-160)} -> trying next fallback model...`
+      );
+    }
   }
 
-  throw lastError || new Error('利用可能なGeminiモデルで取得できませんでした');
+  throw lastError || new Error('利用可能なGeminiモデルで有効なJSONを取得できませんでした');
 }
 
 async function main() {
@@ -238,9 +637,7 @@ async function main() {
     process.exit(1);
   }
 
-  const { json, usedModel } = await callGeminiWithFallback(buildPrompt());
-  const rawText = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n') || '';
-  const parsed = extractJson(rawText);
+  const { parsed, usedModel } = await callGeminiWithFallback(buildPrompt());
 
   const [inks, pens, conan] = await Promise.all([
     enrichImages(Array.isArray(parsed.inks) && parsed.inks.length ? parsed.inks : existing.inks),
