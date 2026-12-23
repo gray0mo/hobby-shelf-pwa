@@ -2,7 +2,7 @@
 /**
  * My Hobby Shelf — 毎朝自動取得スクリプト (Zero-Dependency Node 18+)
  *
- * 1. Gemini API (gemini-2.5-flash + Google Search Grounding) で
+ * 1. Gemini API (gemini-3.5-flash-lite + Google Search Grounding) で
  *    「万年筆」「万年筆インク」「名探偵コナン」の最新情報を構造化JSONで取得
  * 2. 各記事・商品ページから og:image / twitter:image を自動抽出して実物写真URLを補完
  * 3. data/shelf-data.json を更新し、履歴ログを追記
@@ -21,7 +21,7 @@ const DATA_PATH = resolve(__dirname, '..', 'data', 'shelf-data.json');
 const IS_DRY_RUN = process.argv.includes('--dry-run');
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const CUSTOM_TOPICS = process.env.CUSTOM_TOPICS || '';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 async function loadExistingData() {
   try {
