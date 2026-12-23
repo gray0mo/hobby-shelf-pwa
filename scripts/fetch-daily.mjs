@@ -2,8 +2,8 @@
 /**
  * My Hobby Shelf — 毎朝自動取得スクリプト (Zero-Dependency Node 18+)
  *
- * 1. Gemini API (gemini-3.5-flash-lite + Google Search Grounding) で
- *    「万年筆」「万年筆インク」「名探偵コナン」の最新情報を構造化JSONで取得
+ * 1. Gemini API (gemini-3.5-flash-lite / フォールバック: gemini-helium 等、グラウンディングなし) で
+ *    「万年筆」「万年筆インク」「名探偵コナン」の注目情報を構造化JSONで取得
  * 2. 各記事・商品ページから og:image / twitter:image を自動抽出して実物写真URLを補完
  * 3. data/shelf-data.json を更新し、履歴ログを追記
  *
@@ -21,7 +21,17 @@ const DATA_PATH = resolve(__dirname, '..', 'data', 'shelf-data.json');
 const IS_DRY_RUN = process.argv.includes('--dry-run');
 const API_KEY = process.env.GEMINI_API_KEY || '';
 const CUSTOM_TOPICS = process.env.CUSTOM_TOPICS || '';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const DEFAULT_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-helium',
+  'gemini-flash-lite-latest',
+  'gemini-3.1-flash-lite',
+];
+const MODEL_CANDIDATES = [
+  ...new Set(
+    [process.env.GEMINI_MODEL, ...DEFAULT_MODELS].filter(Boolean)
+  ),
+];
 
 async function loadExistingData() {
   try {
@@ -44,7 +54,7 @@ function buildPrompt() {
 
   return `
 あなたは日本の万年筆・インク・名探偵コナン専門の情報キュレーターです。
-本日（${todayJst}）時点の最新ニュース・新作・限定品・再入荷・イベント情報をGoogle検索で調べ、
+本日（${todayJst}）の季節感やトレンドを踏まえ、「万年筆」「万年筆インク」「名探偵コナン（映画・コラボ・グッズ・イベント）」の注目トピック・名品・定番＆話題アイテムを厳選し、
 Androidスマホの「趣味棚アプリ」で美しく表示できる厳密なJSONのみを返してください。
 Markdownのコードブロックや前後の説明文は不要です。${extra}
 
@@ -105,7 +115,7 @@ JSONスキーマ:
 条件:
 - inks は4件、pens は3件、conan は4件（映画・コラボ・グッズ・イベントをバランスよく）返してください。
 - すべてのHexカラーは #RRGGBB 形式で正確に出力してください。
-- sourceUrl には検索で見つけた実在の公式・ニュース記事URLを入れてください。
+- sourceUrl には実在するメーカー公式トップページや公式サイトURL（不明なら空文字）を入れてください。
 `.trim();
 }
 
@@ -172,6 +182,44 @@ async function enrichImages(items) {
   );
 }
 
+async function callGeminiWithFallback(prompt) {
+  let lastError = null;
+
+  for (const model of MODEL_CANDIDATES) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+    console.log(`Fetching daily hobby digest via ${model} (without Google Search Grounding)...`);
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.6,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      return { json, usedModel: model };
+    }
+
+    const errBody = await res.text();
+    const errMsg = `Gemini API Error on ${model} (${res.status}): ${errBody.slice(0, 300)}`;
+    lastError = new Error(errMsg);
+
+    if (res.status === 429 || res.status === 404) {
+      console.warn(`${errMsg} -> trying next fallback model...`);
+      continue;
+    }
+    throw lastError;
+  }
+
+  throw lastError || new Error('利用可能なGeminiモデルで取得できませんでした');
+}
+
 async function main() {
   const existing = await loadExistingData();
 
@@ -180,6 +228,7 @@ async function main() {
     console.log(
       `[dry-run] current counts -> inks: ${existing.inks.length}, pens: ${existing.pens.length}, conan: ${existing.conan.length}`
     );
+    console.log('[dry-run] model candidates:', MODEL_CANDIDATES.join(', '));
     console.log('[dry-run] prompt length:', buildPrompt().length);
     return;
   }
@@ -189,25 +238,7 @@ async function main() {
     process.exit(1);
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(API_KEY)}`;
-  console.log(`Fetching daily hobby digest via ${MODEL} (Google Search Grounding)...`);
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: buildPrompt() }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: { temperature: 0.4 },
-    }),
-  });
-
-  if (!res.ok) {
-    const errBody = await res.text();
-    throw new Error(`Gemini API Error (${res.status}): ${errBody.slice(0, 300)}`);
-  }
-
-  const json = await res.json();
+  const { json, usedModel } = await callGeminiWithFallback(buildPrompt());
   const rawText = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('\n') || '';
   const parsed = extractJson(rawText);
 
@@ -220,21 +251,21 @@ async function main() {
   const now = new Date().toISOString();
   const nextData = {
     updatedAt: now,
-    source: 'github-actions-gemini',
+    source: `github-actions-${usedModel}`,
     inks,
     pens,
     conan,
     logs: [
       {
         at: now,
-        summary: `毎朝自動更新（インク${inks.length}・万年筆${pens.length}・コナン${conan.length}）`,
+        summary: `毎朝自動更新 [${usedModel}]（インク${inks.length}・万年筆${pens.length}・コナン${conan.length}）`,
       },
       ...(existing.logs || []).slice(0, 19),
     ],
   };
 
   await writeFile(DATA_PATH, `${JSON.stringify(nextData, null, 2)}\n`, 'utf-8');
-  console.log(`Updated ${DATA_PATH} -> inks:${inks.length}, pens:${pens.length}, conan:${conan.length}`);
+  console.log(`Updated ${DATA_PATH} via ${usedModel} -> inks:${inks.length}, pens:${pens.length}, conan:${conan.length}`);
 }
 
 main().catch((err) => {
